@@ -1,0 +1,6 @@
+{
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  "rules": {
+    "no-useless-escape": "off"
+  }
+}

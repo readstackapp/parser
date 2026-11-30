@@ -1,0 +1,43 @@
+{
+  "name": "@readstack/parser",
+  "version": "0.0.0",
+  "description": "Finds the article in a web page and converts it to Markdown",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/readstackapp/parser.git"
+  },
+  "packageManager": "pnpm@11.28.2",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "chk": "prettier --cache --check .",
+    "fmt": "prettier --cache --write .",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint . && eslint ."
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@tsconfig/node24": "^24.0.6",
+    "@types/node": "^24.19.0",
+    "@typescript-eslint/parser": "^8.73.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-oxlint": "^1.94.0",
+    "oxlint": "^1.94.0",
+    "prettier": "^3.10.1",
+    "tsdown": "^0.23.7",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0"
+  }
+}
