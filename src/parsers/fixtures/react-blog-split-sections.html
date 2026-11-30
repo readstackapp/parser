@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="en"><head><title>React 19.3 – React</title></head><body><main><article><div><div><div><div><div><div><div><div><a href="/blog">Blog</a><span></span></div></div></div></div><h1>React 19.3<a href="#undefined"></a></h1></div></div></div><div><div><div><p>September 9, 2026 by <a href="/community/team">The React Team</a></p>
+<hr>
+<div><p>React 19.3 is now available on npm!</p></div>
+<p><a href="/blog/2025/04/23/react-labs-view-transitions-activity-and-more">Last year</a>, we shared View Transitions and Fragment Refs as new experimental APIs coming to React. We’re excited to announce that both of these are now stable in React 19.3!</p>
+<p>In this post, we’ll go over how they work, and also cover some other notable changes in this release.</p>
+<ul><li><a href="#new-react-features">New React Features </a><ul><li><a href="#view-transition">View Transitions </a></li><li><a href="#fragment-refs">Fragment Refs </a></li></ul></li><li><a href="#new-react-dom-features">New React DOM Features </a><ul><li><a href="#browser"><code>browser</code> </a></li><li><a href="#trusted-types-support">Trusted Types support </a></li></ul></li><li><a href="#new-react-server-components-features">New React Server Components Features </a><ul><li><a href="#context-can-be-rendered-directly-in-server-components"><code>&lt;Context&gt;</code> can be rendered directly in Server Components </a></li></ul></li><li><a href="#changelog">Changelog </a></li></ul>
+<hr>
+<h2 id="new-react-features">New React Features <a href="#new-react-features"></a></h2>
+<h3 id="view-transition">View Transitions <a href="#view-transition"></a></h3>
+<p>The new <code>&lt;ViewTransition&gt;</code> component lets you animate elements as they enter, exit, move, or resize using the browser’s <a href="https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API">View Transition API</a>. We shared it as an experimental API <a href="/blog/2025/04/23/react-labs-view-transitions-activity-and-more#view-transitions">last year</a>, and in 19.3 it’s stable and ready to use.</p>
+<p>To animate part of your UI, wrap it in <code>&lt;ViewTransition&gt;</code>:</p>
+<!--$--><div><div><div><div><pre><code><div><span>import</span> <span>{</span> <span>ViewTransition</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span><br></div><div><br></div><div><span>{</span><span>isShowing</span> &amp;&amp; <span>(</span><br></div><div>  <span>&lt;</span><span>ViewTransition</span><span>&gt;</span><br></div><div>    <span>&lt;</span><span>Component</span> <span>/&gt;</span><br></div><div>  <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span><br></div><div><span>)</span><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Now, whenever an update marked as a <a href="/reference/react/useTransition">Transition</a> changes the child component’s style, or causes the <code>ViewTransition</code> to be mounted or unmounted, React will animate that update.</p>
+<!-- -->
+<p>React chooses which animation to run based on how the tree changed:</p>
+<ul>
+<li><strong>enter</strong>: the <code>&lt;ViewTransition&gt;</code> is added.</li>
+<li><strong>exit</strong>: the <code>&lt;ViewTransition&gt;</code> is removed.</li>
+<li><strong>update</strong>: the children of a <code>&lt;ViewTransition&gt;</code> change style or content.</li>
+<li><strong>share</strong>: a named <code>&lt;ViewTransition&gt;</code> is removed in one place and added in another.</li>
+</ul>
+<p>Note that updates not marked as Transitions don’t trigger animations, as those are meant to be urgent and reflected immediately in the UI. State updates inside of <a href="/reference/react/startTransition">startTransition</a>, a <a href="/reference/react/Suspense"><code>&lt;Suspense&gt;</code></a> reveal, or an update from <a href="/reference/react/useDeferredValue"><code>useDeferredValue</code></a> all cause a View Transition to animate.</p>
+<p>Here’s a simple example of an enter/exit animation:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>ViewTransition</span><span>,</span> <span>useState</span><span>,</span> <span>startTransition</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>Video</span> <span>}</span> <span>from</span> <span>'./Video'</span><span>;</span>
+<span>import</span> <span>videos</span> <span>from</span> <span>'./data'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>showItem</span><span>,</span> <span>setShowItem</span><span>]</span> = <span>useState</span><span>(</span><span>false</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>button</span>
+        <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+          <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>setShowItem</span><span>(</span><span>(</span><span>prev</span><span>)</span> <span>=&gt;</span> !<span>prev</span><span>)</span><span>;</span>
+          <span>}</span><span>)</span><span>;</span>
+        <span>}</span><span>}</span><span>&gt;</span>
+        <span>{</span><span>showItem</span> ? <span>'➖'</span> : <span>'➕'</span><span>}</span>
+      <span>&lt;/</span><span>button</span><span>&gt;</span>
+
+      <span>{</span><span>showItem</span> &amp;&amp; <span>(</span>
+        <span>&lt;</span><span>ViewTransition</span><span>&gt;</span>
+          <span>&lt;</span><span>Video</span> <span>video</span>=<span>{</span><span>videos</span><span>[</span><span>0</span><span>]</span><span>}</span> <span>/&gt;</span>
+        <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span>
+      <span>)</span><span>}</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>By default, <code>&lt;ViewTransition&gt;</code> animates with a smooth cross-fade. You can customize each kind of animation by passing a <a href="/reference/react/ViewTransition#view-transition-class">View Transition Class</a> and defining the animation in CSS, or you can use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API">Web Animations API</a> to trigger animations imperatively with the <a href="/reference/react/ViewTransition#view-transition-event">event props</a> (<code>onEnter</code>, <code>onExit</code>, <code>onShare</code>, <code>onUpdate</code>).</p>
+<!-- -->
+<p>Currently, <code>&lt;ViewTransition&gt;</code> only works in the DOM. We’re working on support for React Native and other platforms.</p>
+<p>For more, see the <a href="/reference/react/ViewTransition"><code>&lt;ViewTransition&gt;</code> docs</a>.</p>
+<hr>
+<h4 id="add-transition-type"><code>addTransitionType</code> <a href="#add-transition-type"></a></h4>
+<p>Sometimes, you’ll want to customize which animation is used for the same state update. For example, navigating a carousel <em>forward</em> to the third slide should animate the slides right-to-left, while navigating it <em>backward</em> should animate them left-to-right, even though both actions set the currentSlide to 3.</p>
+<p>You can customize the animation for a given View Transition by calling <code>addTransitionType</code> alongside the state update. This lets you add more information about the <em>cause</em> of a particular transition:</p>
+<!--$--><div><div><div><div><pre><code><div><span>function</span> <span>nextSlide</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span><br></div><div>    <span>addTransitionType</span><span>(</span><span>'next'</span><span>)</span><span>;</span><br></div><div>    <span>setCurrentSlide</span><span>(</span><span>c</span> <span>=&gt;</span> <span>c</span> + <span>1</span><span>)</span><span>;</span><br></div><div>  <span>}</span><span>)</span><span>;</span><br></div><div><span>}</span><br></div><div><br></div><div><span>function</span> <span>previousSlide</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span><br></div><div>    <span>addTransitionType</span><span>(</span><span>'previous'</span><span>)</span><span>;</span><br></div><div>    <span>setCurrentSlide</span><span>(</span><span>c</span> <span>=&gt;</span> <span>c</span> - <span>1</span><span>)</span><span>;</span><br></div><div>  <span>}</span><span>)</span><span>;</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Then, you can specify different animations based on that transition type:</p>
+<!--$--><div><div><div><div><pre><code><div><span>&lt;</span><span>ViewTransition</span><br></div><div>  <span>enter</span>=<span>{</span><span>{</span><br></div><div>    <span>'next'</span><span>:</span> <span>'from-right'</span><span>,</span><br></div><div>    <span>'previous'</span><span>:</span> <span>'from-left'</span><span>,</span><br></div><div>  <span>}</span><span>}</span><br></div><div>  <span>exit</span>=<span>{</span><span>{</span><br></div><div>    <span>'next'</span><span>:</span> <span>'to-left'</span><span>,</span><br></div><div>    <span>'previous'</span><span>:</span> <span>'to-right'</span><span>,</span><br></div><div>  <span>}</span><span>}</span><br></div><div><span>&gt;</span><br></div><div>  <span>&lt;</span><span>Page</span> <span>/&gt;</span><br></div><div><span>&lt;/</span><span>ViewTransition</span><span>&gt;</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Here’s an example:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span>
+  <span>ViewTransition</span><span>,</span>
+  <span>addTransitionType</span><span>,</span>
+  <span>useState</span><span>,</span>
+  <span>startTransition</span><span>,</span>
+  <span>Fragment</span>
+<span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>Video</span> <span>}</span> <span>from</span> <span>'./Video'</span><span>;</span>
+<span>import</span> <span>videos</span> <span>from</span> <span>'./data'</span><span>;</span>
+<span>import</span> <span>'./animations.css'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>selected</span><span>,</span> <span>setSelected</span><span>]</span> = <span>useState</span><span>(</span><span>0</span><span>)</span>
+  <span>const</span> <span>video</span> = <span>videos</span><span>[</span><span>selected</span><span>]</span><span>;</span>
+
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>div</span> <span>className</span>=<span>"button-container"</span><span>&gt;</span>
+        <span>&lt;</span><span>button</span>
+          <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+              <span>addTransitionType</span><span>(</span><span>'previous'</span><span>)</span><span>;</span>
+              <span>setSelected</span><span>(</span><span>c</span> <span>=&gt;</span> <span>c</span> &gt; <span>0</span> ? <span>c</span> - <span>1</span> : <span>videos</span>.<span>length</span> - <span>1</span> <span>)</span>
+            <span>}</span><span>)</span><span>;</span>
+          <span>}</span><span>}</span><span>&gt;</span>
+          ⬅️
+        <span>&lt;/</span><span>button</span><span>&gt;</span>
+        <span>&lt;</span><span>button</span>
+          <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+              <span>addTransitionType</span><span>(</span><span>'next'</span><span>)</span><span>;</span>
+              <span>setSelected</span><span>(</span><span>c</span> <span>=&gt;</span> <span>c</span> + <span>1</span> &lt; <span>videos</span>.<span>length</span> ? <span>c</span> + <span>1</span> : <span>0</span><span>)</span>
+            <span>}</span><span>)</span><span>;</span>
+          <span>}</span><span>}</span><span>&gt;</span>
+          ➡️
+        <span>&lt;/</span><span>button</span><span>&gt;</span>
+      <span>&lt;/</span><span>div</span><span>&gt;</span>
+
+      <span>&lt;</span><span>ViewTransition</span>
+        <span>key</span>=<span>{</span><span>video</span>.<span>id</span><span>}</span>
+        <span>enter</span>=<span>{</span><span>{</span>
+          <span>'next'</span><span>:</span> <span>'from-right'</span><span>,</span>
+          <span>'previous'</span><span>:</span> <span>'from-left'</span>
+        <span>}</span><span>}</span>
+        <span>exit</span>=<span>{</span><span>{</span>
+          <span>'next'</span><span>:</span> <span>'to-left'</span><span>,</span>
+          <span>'previous'</span><span>:</span> <span>'to-right'</span>
+        <span>}</span><span>}</span>
+      <span>&gt;</span>
+        <span>&lt;</span><span>Video</span> <span>video</span>=<span>{</span><span>video</span><span>}</span> <span>/&gt;</span>
+      <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>React also adds every Transition Type to the element as a browser <a href="https://www.w3.org/TR/css-view-transitions-2/#active-view-transition-pseudo-examples">view transition type</a>, so you can scope animations in CSS with <code>:active-view-transition-type(...)</code>.</p>
+<p>To learn more, see the <a href="/reference/react/addTransitionType"><code>addTransitionType</code> docs</a>.</p>
+<hr>
+<h4 id="animating-fallbacks-images-and-fonts-with-suspense">Animating fallbacks, images, and fonts with Suspense <a href="#animating-fallbacks-images-and-fonts-with-suspense"></a></h4>
+<p>One of the most exciting things about View Transitions in React is how they integrate with Suspense.</p>
+<p>You can animate a Suspense boundary as it reveals its children by wrapping it in <code>&lt;ViewTransition&gt;</code>:</p>
+<!--$--><div><div><div><div><pre><code><div><span>&lt;</span><span>ViewTransition</span><span>&gt;</span><br></div><div>  <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>Loading</span> <span>/&gt;</span><span>}</span><span>&gt;</span><br></div><div>    <span>&lt;</span><span>Component</span> <span>/&gt;</span><br></div><div>  <span>&lt;/</span><span>Suspense</span><span>&gt;</span><br></div><div><span>&lt;/</span><span>ViewTransition</span><span>&gt;</span></div></code></pre></div></div></div></div><!--/$-->
+<p>When the children finish loading, React will trigger an <strong>update</strong> animation from the fallback to the final content.</p>
+<p>Here’s an example. Try pressing ➕ to render a LazyVideo that suspends the first time it’s rendered:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>Suspense</span><span>,</span> <span>useState</span><span>,</span> <span>startTransition</span><span>,</span> <span>use</span><span>,</span> <span>ViewTransition</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>Video</span><span>,</span> <span>VideoPlaceholder</span> <span>}</span> <span>from</span> <span>'./Video'</span><span>;</span>
+<span>import</span> <span>{</span> <span>fetchVideo</span> <span>}</span> <span>from</span> <span>'./data'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>showItem</span><span>,</span> <span>setShowItem</span><span>]</span> = <span>useState</span><span>(</span><span>false</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>button</span>
+        <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+          <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>setShowItem</span><span>(</span><span>(</span><span>prev</span><span>)</span> <span>=&gt;</span> !<span>prev</span><span>)</span><span>;</span>
+          <span>}</span><span>)</span><span>;</span>
+        <span>}</span><span>}</span>
+      <span>&gt;</span>
+        <span>{</span><span>showItem</span> ? <span>'➖'</span> : <span>'➕'</span><span>}</span>
+      <span>&lt;/</span><span>button</span><span>&gt;</span>
+
+      <span>{</span><span>showItem</span> &amp;&amp; <span>(</span>
+        <span>&lt;</span><span>ViewTransition</span><span>&gt;</span>
+          <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>VideoPlaceholder</span> <span>/&gt;</span><span>}</span><span>&gt;</span>
+            <span>&lt;</span><span>LazyVideo</span> <span>/&gt;</span>
+          <span>&lt;/</span><span>Suspense</span><span>&gt;</span>
+        <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span>
+      <span>)</span><span>}</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+<span>function</span> <span>LazyVideo</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>video</span> = <span>use</span><span>(</span><span>fetchVideo</span><span>(</span><span>)</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>&lt;</span><span>Video</span> <span>video</span>=<span>{</span><span>video</span><span>}</span> <span>/&gt;</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>While this works, you’ll notice that the video also animates in and out on subsequent reveals, even though it’s already been loaded. (You might also notice that the fallback fades in the first time it’s shown.)</p>
+<p>In general, animations with Suspense work best when they’re used sparingly, and avoided for cached UI that would otherwise appear instantly.</p>
+<p>Here are some principles for achieving good UX when animating with Suspense:</p>
+<ul>
+<li>Fallbacks should appear immediately <em>without animation</em></li>
+<li>A fallback should update to its final content <em>with animation</em></li>
+<li>Children that don’t suspend should appear immediately <em>without animation</em></li>
+</ul>
+<p>This keeps your app feeling snappy when things are already loaded, and only uses animation to make the update from fallback to final content more seamless.</p>
+<p>To fix our example above, we can disable all animations other than updates:</p>
+<!--$--><div><div><div><div><pre><code><div><span>&lt;</span><span>ViewTransition</span> <span>update</span>=<span>"auto"</span> <span>default</span>=<span>"none"</span><span>&gt;</span><br></div><div>  <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>Fallback</span> <span>/&gt;</span><span>}</span><span>&gt;</span><br></div><div>    <span>&lt;</span><span>Component</span> <span>/&gt;</span><br></div><div>  <span>&lt;/</span><span>Suspense</span><span>&gt;</span><br></div><div><span>&lt;/</span><span>ViewTransition</span><span>&gt;</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Let’s see how it behaves now:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>Suspense</span><span>,</span> <span>useState</span><span>,</span> <span>startTransition</span><span>,</span> <span>use</span><span>,</span> <span>ViewTransition</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>Video</span><span>,</span> <span>VideoPlaceholder</span> <span>}</span> <span>from</span> <span>'./Video'</span><span>;</span>
+<span>import</span> <span>{</span> <span>fetchVideo</span> <span>}</span> <span>from</span> <span>'./data'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>showItem</span><span>,</span> <span>setShowItem</span><span>]</span> = <span>useState</span><span>(</span><span>false</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>button</span>
+        <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+          <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>setShowItem</span><span>(</span><span>(</span><span>prev</span><span>)</span> <span>=&gt;</span> !<span>prev</span><span>)</span><span>;</span>
+          <span>}</span><span>)</span><span>;</span>
+        <span>}</span><span>}</span>
+      <span>&gt;</span>
+        <span>{</span><span>showItem</span> ? <span>'➖'</span> : <span>'➕'</span><span>}</span>
+      <span>&lt;/</span><span>button</span><span>&gt;</span>
+
+      <span>{</span><span>showItem</span> &amp;&amp; <span>(</span>
+        <span>&lt;</span><span>ViewTransition</span> <span>update</span>=<span>"auto"</span> <span>default</span>=<span>"none"</span><span>&gt;</span>
+          <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>VideoPlaceholder</span> <span>/&gt;</span><span>}</span><span>&gt;</span>
+            <span>&lt;</span><span>LazyVideo</span> <span>/&gt;</span>
+          <span>&lt;/</span><span>Suspense</span><span>&gt;</span>
+        <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span>
+      <span>)</span><span>}</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+<span>function</span> <span>LazyVideo</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>video</span> = <span>use</span><span>(</span><span>fetchVideo</span><span>(</span><span>)</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>&lt;</span><span>Video</span> <span>video</span>=<span>{</span><span>video</span><span>}</span> <span>/&gt;</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>Notice how the fallback appears immediately when tapping the button, which keeps our UI feeling responsive to user actions. Additionally, once the video has been loaded, toggling it is instant.</p>
+<p>There are other patterns you can use depending on what effect you want to achieve. To learn more, check out the docs on <a href="/reference/react/ViewTransition#animating-from-suspense-content">animating with Suspense</a>.</p>
+<hr>
+<p>In addition to animating fallbacks, View Transitions act as a way to opt images or fonts into triggering Suspense while they load.</p>
+<p>This lets you avoid the browser’s default behavior where images or fonts may flicker in whenever they happen to finish loading, and instead build coordinated loading sequences that consider all of a component’s resources.</p>
+<p>Wrap images or fonts inside of <code>&lt;ViewTransition&gt;</code> to trigger Suspense while they load:</p>
+<!--$--><div><div><div><div><pre><code><div><span>&lt;</span><span>ViewTransition</span><span>&gt;</span><br></div><div>  <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>Fallback</span> <span>/&gt;</span><span>}</span><span>&gt;</span><br></div><div>    <span>&lt;</span><span>img</span> <span>src</span>=<span>{</span><span>imageSrc</span><span>}</span> <span>/&gt;</span><br></div><div><br></div><div>    <span>&lt;</span><span>style</span> <span>href</span>=<span>{</span><span>fontSrc</span><span>}</span> <span>precedence</span>=<span>"default"</span><span>&gt;</span><br></div><div>      <span>{</span>`@font-face {<br></div><div>        font-family: 'Fancy';<br></div><div><span>        src: url(</span><span>${</span><span>fontSrc</span><span>}</span>) format('truetype');<br></div><div>        font-display: swap;<br></div><div><span>      }`</span><span>}</span><br></div><div>    <span>&lt;/</span><span>style</span><span>&gt;</span><br></div><div>  <span>&lt;/</span><span>Suspense</span><span>&gt;</span><br></div><div><span>&lt;/</span><span>ViewTransition</span><span>&gt;</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Here’s an example of a component that suspends until its data, image, and font have all loaded:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>ViewTransition</span><span>,</span> <span>Suspense</span><span>,</span> <span>use</span><span>,</span> <span>useState</span><span>,</span> <span>startTransition</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>fetchQuote</span> <span>}</span> <span>from</span> <span>'./data.js'</span><span>;</span>
+<span>import</span> <span>{</span> <span>freshStylesheetUrl</span><span>,</span> <span>freshImageUrl</span> <span>}</span> <span>from</span> <span>'./resources.js'</span><span>;</span>
+<span>import</span> <span>{</span> <span>ProfileCard</span><span>,</span> <span>ProfileCardLoading</span> <span>}</span> <span>from</span> <span>'./ProfileCard.js'</span><span>;</span>
+<span>import</span> <span>{</span> <span>VanillaProfileCard</span> <span>}</span> <span>from</span> <span>'./VanillaProfileCard.js'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>App</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>resources</span><span>,</span> <span>setResources</span><span>]</span> = <span>useState</span><span>(</span><span>null</span><span>)</span><span>;</span>
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>button</span>
+        <span>onClick</span>=<span>{</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+          <span>startTransition</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span>
+            <span>setResources</span><span>(</span><span>{</span>
+              <span>quotePromise</span><span>:</span> <span>fetchQuote</span><span>(</span><span>)</span><span>,</span>
+              <span>stylesheet</span><span>:</span> <span>freshStylesheetUrl</span><span>(</span><span>)</span><span>,</span>
+              <span>image</span><span>:</span> <span>freshImageUrl</span><span>(</span><span>)</span><span>,</span>
+            <span>}</span><span>)</span><span>;</span>
+          <span>}</span><span>)</span><span>;</span>
+        <span>}</span><span>}</span><span>&gt;</span>
+        Show profile
+      <span>&lt;/</span><span>button</span><span>&gt;</span>
+
+      <span>{</span><span>resources</span> &amp;&amp; <span>(</span>
+        <span>&lt;</span><span>ViewTransition</span> <span>update</span>=<span>'auto'</span> <span>default</span>=<span>'none'</span><span>&gt;</span>
+          <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>{</span><span>&lt;</span><span>ProfileCardLoading</span> <span>/&gt;</span><span>}</span><span>&gt;</span>
+            <span>&lt;</span><span>ProfileCard</span> <span>resources</span>=<span>{</span><span>resources</span><span>}</span> <span>/&gt;</span>
+          <span>&lt;/</span><span>Suspense</span><span>&gt;</span>
+        <span>&lt;/</span><span>ViewTransition</span><span>&gt;</span>
+      <span>)</span><span>}</span>
+
+      <span>&lt;</span><span>hr</span> <span>/&gt;</span>
+
+      <span>&lt;</span><span>VanillaProfileCard</span> <span>/&gt;</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>To learn more about waiting for images, fonts, or stylesheets to load, see the <a href="/reference/react/Suspense#waiting-for-a-font-to-load">Suspense docs</a>.</p>
+<hr>
+<h3 id="fragment-refs">Fragment Refs <a href="#fragment-refs"></a></h3>
+<p>When you need lower-level control over a component’s DOM nodes—for example to attach an event listener, observe visibility, or move focus—you can usually use a ref. But there are some situations where this is difficult:</p>
+<ul>
+<li>Components that render a group of siblings with no single parent</li>
+<li>Components that don’t pass along their <code>ref</code> prop to another element</li>
+</ul>
+<!--$--><div><div><div><div><pre><code><div><span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>// How can we work with the list of DOM nodes rendered by this component?</span><br></div><div>  <span>return</span> <span>(</span><br></div><div>    <span>{</span><span>posts</span>.<span>map</span><span>(</span><span>post</span> <span>=&gt;</span> <span>(</span><br></div><div>      <span>&lt;</span><span>Heading</span> <span>key</span>=<span>{</span><span>post</span>.<span>id</span><span>}</span><span>&gt;</span><br></div><div>        <span>{</span><span>post</span>.<span>title</span><span>}</span><br></div><div>      <span>&lt;/</span><span>Heading</span><span>&gt;</span><br></div><div>    <span>)</span><span>)</span><span>}</span><br></div><div>  <span>)</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Adding a wrapper <code>&lt;div&gt;</code> just to hold a ref sometimes works, but it can also interfere with your component’s styling or layout. Moreover, if a component doesn’t expose a <code>ref</code> prop, you would need to modify that component to do so, which might be impossible if it comes from a library you don’t control.</p>
+<p>Fragment Refs solve these problems by providing a limited set of commonly used DOM methods that work with any React component, regardless of what it renders.</p>
+<p>In 19.3, you can use them by passing a ref directly to a <a href="/reference/react/Fragment"><code>&lt;Fragment&gt;</code></a>. This ref gives you a <code>FragmentInstance</code>, which you can use to work with the Fragment’s DOM children:</p>
+<!--$--><div><div><div><div><pre><code><div><span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>fragmentRef</span> = <span>useRef</span><span>(</span><span>null</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>useEffect</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span><br></div><div>    <span>const</span> <span>fragmentInstance</span> = <span>fragmentRef</span>.<span>current</span><span>;</span><br></div><div>    <span>fragmentInstance</span>.<span>focus</span><span>(</span><span>)</span><span>;</span><br></div><div>  <span>}</span><span>,</span> <span>[</span><span>]</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>return</span> <span>(</span><br></div><div>    <span>&lt;</span><span>Fragment</span> <span>ref</span>=<span>{</span><span>fragmentRef</span><span>}</span><span>&gt;</span><br></div><div>      <span>{</span><span>posts</span>.<span>map</span><span>(</span><span>post</span> <span>=&gt;</span> <span>(</span><br></div><div>        <span>&lt;</span><span>Heading</span> <span>key</span>=<span>{</span><span>post</span>.<span>id</span><span>}</span><span>&gt;</span><br></div><div>          <span>{</span><span>post</span>.<span>title</span><span>}</span><br></div><div>        <span>&lt;/</span><span>Heading</span><span>&gt;</span><br></div><div>      <span>)</span><span>)</span><span>}</span><br></div><div>    <span>&lt;/</span><span>Fragment</span><span>&gt;</span><br></div><div>  <span>)</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>The <code>FragmentInstance</code> operates on the children’s DOM <em>as a group</em>, without changing its structure:</p>
+<ul>
+<li><code>addEventListener</code>, <code>removeEventListener</code>, and <code>dispatchEvent</code> manage events for first-level children.</li>
+<li><code>focus</code>, <code>focusLast</code>, and <code>blur</code> move focus across nested children, depth-first.</li>
+<li><code>observeUsing</code> and <code>unobserveUsing</code> connect an <code>IntersectionObserver</code> or <code>ResizeObserver</code>.</li>
+<li><code>getClientRects</code>, <code>getRootNode</code>, <code>compareDocumentPosition</code>, and <code>scrollIntoView</code> let you measure and scroll to the fragment’s first-level children.</li>
+</ul>
+<p>Thus, Fragment Refs let you attach behavior to other components without requiring you to modify those component’s internals, or without changing the DOM structure that they already produce.</p>
+<p>This example shows an <code>InView</code> component with an <code>onChange</code> prop that fires whenever its children enter or exit the viewport:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>useState</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>Card</span> <span>from</span> <span>'./Card'</span><span>;</span>
+<span>import</span> <span>InView</span> <span>from</span> <span>'./InView'</span><span>;</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>App</span><span>(</span><span>)</span> <span>{</span>
+  <span>const</span> <span>[</span><span>isVisible</span><span>,</span> <span>setIsVisible</span><span>]</span> = <span>useState</span><span>(</span><span>true</span><span>)</span><span>;</span>
+
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>div</span> <span>className</span>=<span>{</span><span>isVisible</span> ? <span>'page visible'</span> : <span>'page'</span><span>}</span><span>&gt;</span>
+      <span>&lt;</span><span>div</span> <span>className</span>=<span>"filler"</span><span>&gt;</span>Scroll down<span>&lt;/</span><span>div</span><span>&gt;</span>
+
+      <span>&lt;</span><span>InView</span> <span>onChange</span>=<span>{</span><span>setIsVisible</span><span>}</span><span>&gt;</span>
+        <span>&lt;</span><span>Card</span> <span>title</span>=<span>"First section"</span> <span>/&gt;</span>
+        <span>&lt;</span><span>Card</span> <span>title</span>=<span>"Second section"</span> <span>/&gt;</span>
+      <span>&lt;/</span><span>InView</span><span>&gt;</span>
+
+      <span>&lt;</span><span>div</span> <span>className</span>=<span>"filler"</span><span>&gt;</span>Scroll up<span>&lt;/</span><span>div</span><span>&gt;</span>
+    <span>&lt;/</span><span>div</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>Notice how <code>InView</code> is able to add behavior to its children, even though there’s no single parent DOM element, and in spite of <code>Card</code> not exposing a <code>ref</code> prop.</p>
+<p>To learn more about working with Fragment Refs, see the <a href="/reference/react/Fragment"><code>&lt;Fragment&gt;</code> docs</a>.</p>
+<hr>
+<h2 id="new-react-dom-features">New React DOM Features <a href="#new-react-dom-features"></a></h2>
+<h3 id="browser"><code>browser</code> <a href="#browser"></a></h3>
+<p>If your app uses server rendering, your components will render in two different environments:</p>
+<ul>
+<li>On the server, components render to produce the initial HTML</li>
+<li>On the client, components render to enrich that HTML with event handlers</li>
+</ul>
+<p>Most of time, your components should be able to produce HTML that matches their initial client-rendered output, ensuring they hydrate correctly while still letting users see as much content as possible on the initial load.</p>
+<p>But in rare cases, a component may not be able to produce meaningful UI on the server. For example, it might depend on a browser-only API like <code>localStorage</code>, or it might read from the browser’s local timezone. In these cases, you may want to opt that component out of server rendering altogether.</p>
+<p>Previously, you might do this using some state that you’d update in an effect, or by checking for the presence of browser APIs like <code>window</code>:</p>
+<!--$--><div><div><div><div><pre><code><div><span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>[</span><span>mounted</span><span>,</span> <span>setMounted</span><span>]</span> = <span>useState</span><span>(</span><span>false</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>useEffect</span><span>(</span><span>(</span><span>)</span> <span>=&gt;</span> <span>{</span><br></div><div>    <span>setMounted</span><span>(</span><span>true</span><span>)</span><br></div><div>  <span>}</span><span>,</span> <span>[</span><span>]</span><span>)</span><br></div><div><br></div><div>  <span>// ...</span><br></div><div><span>}</span><br></div><div><br></div><div><span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>isBrowser</span> = <span>typeof</span> <span>window</span> !== <span>'undefined'</span><span>;</span><br></div><div><br></div><div>  <span>// ...</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>In 19.3, React now includes a first-class API for this technique.</p>
+<p>A component can call <code>use(browser())</code> to opt out of server-side rendering:</p>
+<!--$--><div><div><div><div><pre><code><div><span>import</span> <span>{</span> <span>use</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span><br></div><div><span>import</span> <span>{</span> <span>browser</span> <span>}</span> <span>from</span> <span>'react-dom'</span><span>;</span><br></div><div><br></div><div><span>function</span> <span>Component</span><span>(</span><span>)</span> <span>{</span><br></div><div>  <span>use</span><span>(</span><span>browser</span><span>(</span><span>)</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>// ...</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>This will trigger Suspense on the server, but <em>not</em> in the client. During server-side rendering, the nearest Suspense boundary’s fallback will show in the HTML. Once the component is hydrated on the client, <code>use(browser())</code> does not suspend, allowing the component to continue rendering as normal.</p>
+<p>Here’s an example of a component that renders the local time zone from your device. Press <strong>Reload</strong> to see the initial HTML followed by React’s first render on the client:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>Suspense</span><span>,</span> <span>use</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>browser</span> <span>}</span> <span>from</span> <span>'react-dom'</span><span>;</span>
+
+<span>function</span> <span>TimeZone</span><span>(</span><span>)</span> <span>{</span>
+  <span>use</span><span>(</span><span>browser</span><span>(</span><span>)</span><span>)</span><span>;</span>
+  <span>const</span> <span>timeZone</span> = <span>new</span> <span>Intl</span>.<span>DateTimeFormat</span><span>(</span><span>)</span>.<span>resolvedOptions</span><span>(</span><span>)</span>.<span>timeZone</span><span>;</span>
+
+  <span>return</span> <span>&lt;</span><span>p</span><span>&gt;</span><span>{</span><span>timeZone</span><span>}</span><span>&lt;/</span><span>p</span><span>&gt;</span>
+<span>}</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>App</span><span>(</span><span>)</span> <span>{</span>
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>p</span><span>&gt;</span>Your current time zone is:<span>&lt;/</span><span>p</span><span>&gt;</span>
+      <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>"Loading..."</span><span>&gt;</span>
+        <span>&lt;</span><span>TimeZone</span> <span>/&gt;</span>
+      <span>&lt;/</span><span>Suspense</span><span>&gt;</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>Because TimeZone suspends on the server, the initial HTML includes the Suspense fallback. After a small artificial delay, React hydrates the page, allowing the component to render as normal in the browser.</p>
+<p>Thus, for components that cannot produce meaningful UI during server rendering, <code>browser</code> lets you use Suspense for their loading states, allowing them to participate with other components that suspend until they’re ready to render.</p>
+<hr>
+<p>Like other calls to <code>use</code>, <code>use(browser())</code> can be called inside a conditional statement or after an early return. This lets you write components or custom Hooks that can opt out of server rendering based on a condition, such as the value of a prop.</p>
+<p>Here’s the same example from above, except now our TimeZone component accepts an optional default value it can render as part of the initial HTML:</p>
+</div><!--$--><div><div><div><div><div><div><div><div><div><div></div></div></div></div></div></div><div><a href="https://codesandbox.io/api/v1/sandboxes/define?undefined&amp;environment=create-react-app"><span>Fork</span></a></div></div><div><div><div><div><pre><span>import</span> <span>{</span> <span>Suspense</span><span>,</span> <span>use</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span>
+<span>import</span> <span>{</span> <span>browser</span> <span>}</span> <span>from</span> <span>'react-dom'</span><span>;</span>
+
+<span>function</span> <span>TimeZone</span><span>(</span><span>{</span> <span>defaultValue</span> <span>}</span><span>)</span> <span>{</span>
+  <span>if</span> <span>(</span><span>defaultValue</span><span>)</span> <span>{</span>
+    <span>return</span> <span>&lt;</span><span>p</span><span>&gt;</span><span>{</span><span>defaultValue</span><span>}</span><span>&lt;/</span><span>p</span><span>&gt;</span><span>;</span>
+  <span>}</span>
+
+  <span>use</span><span>(</span><span>browser</span><span>(</span><span>)</span><span>)</span><span>;</span>
+  <span>const</span> <span>localTimeZone</span> = <span>new</span> <span>Intl</span>.<span>DateTimeFormat</span><span>(</span><span>)</span>.<span>resolvedOptions</span><span>(</span><span>)</span>.<span>timeZone</span><span>;</span>
+
+  <span>return</span> <span>&lt;</span><span>p</span><span>&gt;</span><span>{</span><span>localTimeZone</span><span>}</span><span>&lt;/</span><span>p</span><span>&gt;</span>
+<span>}</span>
+
+<span>export</span> <span>default</span> <span>function</span> <span>App</span><span>(</span><span>)</span> <span>{</span>
+  <span>return</span> <span>(</span>
+    <span>&lt;</span><span>&gt;</span>
+      <span>&lt;</span><span>div</span><span>&gt;</span>
+        <span>&lt;</span><span>p</span><span>&gt;</span>The event's time zone is:<span>&lt;/</span><span>p</span><span>&gt;</span>
+        <span>&lt;</span><span>TimeZone</span> <span>defaultValue</span>=<span>'America/New_York'</span> <span>/&gt;</span>
+      <span>&lt;/</span><span>div</span><span>&gt;</span>
+
+      <span>&lt;</span><span>hr</span> <span>/&gt;</span>
+
+      <span>&lt;</span><span>div</span><span>&gt;</span>
+        <span>&lt;</span><span>p</span><span>&gt;</span>Your current time zone is:<span>&lt;/</span><span>p</span><span>&gt;</span>
+        <span>&lt;</span><span>Suspense</span> <span>fallback</span>=<span>"Loading..."</span><span>&gt;</span>
+          <span>&lt;</span><span>TimeZone</span> <span>/&gt;</span>
+        <span>&lt;/</span><span>Suspense</span><span>&gt;</span>
+      <span>&lt;/</span><span>div</span><span>&gt;</span>
+    <span>&lt;/</span><span>&gt;</span>
+  <span>)</span><span>;</span>
+<span>}</span>
+
+</pre></div></div></div><div><div><div></div></div></div></div></div></div></div><!--/$--><div>
+<p>Notice how TimeZone only suspends in the second case, when no default is provided.</p>
+<p>Another useful example of this pattern is opting a data-fetching Hook like <code>useQuery</code> out of server rendering, unless that query’s initial data was passed in (for example from a Server Component or framework’s loader function):</p>
+<!--$--><div><div><div><div><pre><code><div><span>function</span> <span>useBrowserQuery</span><span>(</span><span>query</span><span>,</span> <span>options</span><span>)</span> <span>{</span><br></div><div>  <span>if</span> <span>(</span><span>options</span>.<span>initialData</span> === <span>undefined</span><span>)</span> <span>{</span><br></div><div>    <span>use</span><span>(</span><span>browser</span><span>(</span><span>)</span><span>)</span><span>;</span><br></div><div>  <span>}</span><br></div><div><br></div><div>  <span>return</span> <span>useQuery</span><span>(</span><span>query</span><span>,</span> <span>options</span><span>)</span><span>;</span><br></div><div><span>}</span><br></div><div><br></div><div><span>function</span> <span>ProductDetails</span><span>(</span><span>{</span> <span>productId</span><span>,</span> <span>initialData</span> <span>}</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>product</span> = <span>useBrowserQuery</span><span>(</span><span>`/api/products/</span><span>${</span><span>productId</span><span>}</span><span>`</span><span>,</span> <span>{</span><br></div><div>    <span>initialData</span><span>,</span><br></div><div>  <span>}</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>return</span> <span>&lt;</span><span>h1</span><span>&gt;</span><span>{</span><span>product</span>.<span>name</span><span>}</span><span>&lt;/</span><span>h1</span><span>&gt;</span><span>;</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Now, the ProductDetails component can be included in the HTML, provided it receives <code>initialData</code> during server rendering. If not, it suspends until it gets rendered in the browser, at which point <code>useQuery</code> can fetch the data or read from its cache as normal.</p>
+<p>To learn more about <code>browser</code>, <a href="/reference/react-dom/browser">check out the docs</a>.</p>
+<hr>
+<h3 id="trusted-types-support">Trusted Types support <a href="#trusted-types-support"></a></h3>
+<p>React 19.3 integrates with the browser <a href="https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API">Trusted Types API</a>, a security feature that helps prevent DOM-based XSS attacks. When a site enforces Trusted Types with <code>Content-Security-Policy: require-trusted-types-for 'script'</code>, the browser requires that values passed to injection sinks like <code>innerHTML</code> are typed objects (<code>TrustedHTML</code>, <code>TrustedScript</code>, <code>TrustedScriptURL</code>) created through your sanitization policies, rather than raw strings.</p>
+<p>Previously, React always coerced values to strings (via <code>'' + value</code>) before passing them to DOM APIs, which turned Trusted Types objects back into plain strings the browser would reject. React now passes these values through without coercion, so the browser can validate them and your Trusted Types policies work as intended.</p>
+<hr>
+<h2 id="new-react-server-components-features">New React Server Components Features <a href="#new-react-server-components-features"></a></h2>
+<h3 id="context-can-be-rendered-directly-in-server-components"><code>&lt;Context&gt;</code> can be rendered directly in Server Components <a href="#context-can-be-rendered-directly-in-server-components"></a></h3>
+<p>While Server Components can’t <em>create</em> Context, they can <em>render</em> Context by importing it from a <code>'use client'</code> module.</p>
+<p>Previously, this required the client module to export a separate wrapper component, often called a Provider:</p>
+<!--$--><div><div><div><div><pre><code><div><span>// user-context.js</span><br></div><div><span>'use client'</span><span>;</span><br></div><div><span>import</span> <span>{</span> <span>createContext</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span><br></div><div><br></div><div><span>export</span> <span>const</span> <span>UserContext</span> = <span>createContext</span><span>(</span><span>null</span><span>)</span><span>;</span><br></div><div><br></div><div><span>export</span> <span>function</span> <span>UserProvider</span><span>(</span><span>{</span> <span>currentUser</span><span>,</span> <span>children</span> <span>}</span><span>)</span> <span>{</span><br></div><div>  <span>return</span> <span>&lt;</span><span>UserContext</span> <span>value</span>=<span>{</span><span>currentUser</span><span>}</span><span>&gt;</span><span>{</span><span>children</span><span>}</span><span>&lt;/</span><span>UserContext</span><span>&gt;</span><span>;</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<!--$--><div><div><div><div><pre><code><div><span>// server-component.js</span><br></div><div><span>import</span> <span>{</span> <span>UserProvider</span> <span>}</span> <span>from</span> <span>'./user-context'</span><span>;</span><br></div><div><br></div><div><span>export</span> <span>async</span> <span>function</span> <span>Layout</span><span>(</span><span>{</span> <span>children</span> <span>}</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>currentUser</span> = <span>await</span> <span>getCurrentUser</span><span>(</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>return</span> <span>(</span><br></div><div>    <span>&lt;</span><span>UserProvider</span> <span>currentUser</span>=<span>{</span><span>currentUser</span><span>}</span><span>&gt;</span><br></div><div>      <span>{</span><span>children</span><span>}</span><br></div><div>    <span>&lt;/</span><span>UserProvider</span><span>&gt;</span><br></div><div>  <span>)</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>Notice that in this example, the provider does nothing other than pass the prop from the Server Component directly to the Context.</p>
+<p>In React 19.3, Server Components can import and render Context directly from a <code>'use client'</code> module, without an additional wrapping component:</p>
+<!--$--><div><div><div><div><pre><code><div><span>// user-context.js</span><br></div><div><span>'use client'</span><span>;</span><br></div><div><span>import</span> <span>{</span> <span>createContext</span> <span>}</span> <span>from</span> <span>'react'</span><span>;</span><br></div><div><br></div><div><span>export</span> <span>const</span> <span>UserContext</span> = <span>createContext</span><span>(</span><span>null</span><span>)</span><span>;</span></div></code></pre></div></div></div></div><!--/$-->
+<!--$--><div><div><div><div><pre><code><div><span>// server-component.js</span><br></div><div><span>import</span> <span>{</span> <span>UserContext</span> <span>}</span> <span>from</span> <span>'./user-context'</span><span>;</span><br></div><div><br></div><div><span>export</span> <span>async</span> <span>function</span> <span>Layout</span><span>(</span><span>{</span> <span>children</span> <span>}</span><span>)</span> <span>{</span><br></div><div>  <span>const</span> <span>currentUser</span> = <span>await</span> <span>getCurrentUser</span><span>(</span><span>)</span><span>;</span><br></div><div><br></div><div>  <span>return</span> <span>(</span><br></div><div>    <span>&lt;</span><span>UserContext</span> <span>value</span>=<span>{</span><span>currentUser</span><span>}</span><span>&gt;</span><br></div><div>      <span>{</span><span>children</span><span>}</span><br></div><div>    <span>&lt;/</span><span>UserContext</span><span>&gt;</span><br></div><div>  <span>)</span><br></div><div><span>}</span></div></code></pre></div></div></div></div><!--/$-->
+<p>This is especially useful for Contexts that solely exist to allow Server Components to share some data with the rest of the client tree.</p>
+<hr>
+<h2 id="changelog">Changelog <a href="#changelog"></a></h2>
+<p>Other notable changes</p>
+<ul>
+<li><code>react</code>: Render Transitions independently instead of entangling them into a single render, so a slow Transition no longer holds up unrelated ones <a href="https://github.com/react/react/pull/37290">#37290</a></li>
+<li><code>react-dom</code>: Double invoke Effects in Strict Mode during hydration, matching client-rendered roots <a href="https://github.com/react/react/pull/35961">#35961</a></li>
+<li><code>react</code>: Add a warning when <code>use</code> is used incorrectly in a conditional <a href="https://github.com/react/react/pull/37104">#37104</a></li>
+<li><code>react</code>: Rename “form state” to “action state” in <code>useActionState</code> error messages <a href="https://github.com/react/react/pull/35790">#35790</a></li>
+<li><code>react-dom</code>: Add support for <code>onFullscreenChange</code> and <code>onFullscreenError</code> events <a href="https://github.com/react/react/pull/34621">#34621</a></li>
+<li><code>react-dom</code>: Add support for the <code>maskType</code> SVG property <a href="https://github.com/react/react/pull/35921">#35921</a></li>
+<li><code>react-dom</code>: Support <code>fetchPriority</code> for module resources <a href="https://github.com/react/react/pull/36835">#36835</a></li>
+<li><code>react-dom</code>: Fire <code>onReset</code> when React automatically resets a form after a Server Action <a href="https://github.com/react/react/pull/35176">#35176</a></li>
+<li><code>react-dom</code>: Include the <code>submitter</code> in <code>submit</code> events <a href="https://github.com/react/react/pull/35590">#35590</a></li>
+<li><code>react-dom</code>: Recognize <code>credentialless</code> as a boolean attribute on iframes <a href="https://github.com/react/react/pull/36148">#36148</a></li>
+<li><code>react-dom</code>: Batch updates from <code>resize</code> events until the next frame <a href="https://github.com/react/react/pull/35117">#35117</a></li>
+<li><code>react-server</code>: Transport <code>Error.cause</code> <a href="https://github.com/react/react/pull/35810">#35810</a> and <code>AggregateError.errors</code> <a href="https://github.com/react/react/pull/36156">#36156</a> to the client</li>
+<li><code>react-server</code>: Add support for <code>&lt;Activity&gt;</code> in Flight <a href="https://github.com/react/react/pull/34697">#34697</a></li>
+</ul>
+<p>Notable bug fixes</p>
+<ul>
+<li><code>react</code>: Fix <code>useDeferredValue</code> getting stuck on an old value <a href="https://github.com/react/react/pull/36134">#36134</a></li>
+<li><code>react</code>: Fix context propagation into Suspense fallbacks <a href="https://github.com/react/react/pull/36160">#36160</a> and through suspended Suspense boundaries <a href="https://github.com/react/react/pull/35839">#35839</a></li>
+<li><code>react</code>: Fix a hang when updating a dehydrated Suspense boundary inside a hidden tree <a href="https://github.com/react/react/pull/37135">#37135</a></li>
+<li><code>react</code>: Fix <code>useSyncExternalStore</code> missing store mutations that happened while an <code>&lt;Activity&gt;</code> tree was hidden <a href="https://github.com/react/react/pull/36947">#36947</a></li>
+<li><code>react</code>: Fix <code>useEffectEvent</code> to read the latest values in <code>forwardRef</code> and <code>memo</code> components <a href="https://github.com/react/react/pull/34831">#34831</a></li>
+<li><code>react</code>: Fix form status resetting when component state is updated <a href="https://github.com/react/react/pull/34075">#34075</a></li>
+<li><code>react</code>: Fix several Fast Refresh bugs with <code>lazy</code>, <code>memo</code>, and edits that change a component’s kind <a href="https://github.com/react/react/pull/36965">#36965</a>, <a href="https://github.com/react/react/pull/36964">#36964</a>, <a href="https://github.com/react/react/pull/36963">#36963</a>, <a href="https://github.com/react/react/pull/36950">#36950</a></li>
+<li><code>react</code>: Fix a bug where <code>&lt;title&gt;</code> was still hoisted to <code>&lt;head&gt;</code> after the <code>&lt;Activity&gt;</code> containing the <code>&lt;title&gt;</code> changed mode from <code>visible</code> to <code>hidden</code> <a href="https://github.com/react/react/pull/34983">#34983</a></li>
+<li><code>react</code>: Don’t let errors escape a hidden <code>&lt;Activity&gt;</code> <a href="https://github.com/react/react/pull/35074">#35074</a></li>
+<li><code>react</code>: Hide portal contents rendered inside a hidden <code>&lt;Activity&gt;</code> <a href="https://github.com/react/react/pull/35091">#35091</a></li>
+<li><code>react</code>: Don’t reference the internal <code>&lt;Offscreen&gt;</code> type in error messages <a href="https://github.com/react/react/pull/35763">#35763</a></li>
+<li><code>react-dom</code>: Fix focus for delegated and already-focused elements <a href="https://github.com/react/react/pull/36010">#36010</a></li>
+<li><code>react-dom</code>: Fix a <code>FragmentInstance</code> listener leak by normalizing capture options per the DOM spec <a href="https://github.com/react/react/pull/36047">#36047</a></li>
+<li><code>react-dom</code>: Fix a <code>&lt;ViewTransition&gt;</code> crash in Mobile Safari <a href="https://github.com/react/react/pull/35337">#35337</a></li>
+<li><code>react-dom</code>: Fix a <code>&lt;ViewTransition&gt;</code> crash with <code>SuspenseList</code> <a href="https://github.com/react/react/pull/35520">#35520</a></li>
+<li><code>react-dom</code>: Update <code>defaultValue</code> for <code>type="number"</code> inputs to match other input types <a href="https://github.com/react/react/pull/36980">#36980</a></li>
+<li><code>react-dom</code>: Avoid setting <code>innerHTML</code> when it hasn’t changed <a href="https://github.com/react/react/pull/36949">#36949</a></li>
+<li><code>react-dom</code>: Fix a false-positive hydration mismatch on <code>nonce</code> attributes <a href="https://github.com/react/react/pull/37030">#37030</a></li>
+<li><code>react-dom</code>: Fix <code>react-dom/server</code> hanging on Deno <a href="https://github.com/react/react/pull/35235">#35235</a></li>
+<li><code>react-server</code>: Fix dropped <code>FormData</code> entries in <code>decodeReplyFromBusboy</code> <a href="https://github.com/react/react/pull/36468">#36468</a></li>
+<li><code>react-server</code>: Fix a stack overflow with deep async chains <a href="https://github.com/react/react/pull/35612">#35612</a> and a <code>RangeError</code> from exponential debug info growth <a href="https://github.com/react/react/pull/37481">#37481</a></li>
+</ul>
+<p>For a full list of changes, please see the <a href="https://github.com/react/react/blob/main/CHANGELOG.md">Changelog</a>.</p>
+<hr>
+<p><em>Thanks to <a href="https://x.com/samselikoff">Sam Selikoff</a> for writing this post, and to <a href="https://mattcarrollcode.com/">Matt Carroll</a>, <a href="https://bsky.app/profile/danabra.mov">Dan Abramov</a>, and <a href="https://x.com/acdlite">Andrew Clark</a> for reviewing this post.</em></p></div></div><div><a href="/blog"><div><span>Previous</span><span>Blog</span></div></a><a href="/blog/2026/02/24/the-react-foundation"><div><span>Next</span><span>The React Foundation: A New Home for React Hosted by the Linux Foundation</span></div></a></div></div></div></article><div><div><hr></div><div></div></div></main></body></html>

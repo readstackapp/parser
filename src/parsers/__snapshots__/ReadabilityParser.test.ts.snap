@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`extracts article content and drops the page wrapper 1`] = `
+"<div class="readstack-content">
+  <p>
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work. Automatic programming
+    dramatically speeds up writing software in certain use cases and changes how
+    teams plan their work. Automatic programming dramatically speeds up writing
+    software in certain use cases and changes how teams plan their work.
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work.
+  </p>
+  <p>
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work. Automatic programming
+    dramatically speeds up writing software in certain use cases and changes how
+    teams plan their work. Automatic programming dramatically speeds up writing
+    software in certain use cases and changes how teams plan their work.
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work.
+  </p>
+  <p>
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work. Automatic programming
+    dramatically speeds up writing software in certain use cases and changes how
+    teams plan their work. Automatic programming dramatically speeds up writing
+    software in certain use cases and changes how teams plan their work.
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work.
+  </p>
+  <p>
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work. Automatic programming
+    dramatically speeds up writing software in certain use cases and changes how
+    teams plan their work. Automatic programming dramatically speeds up writing
+    software in certain use cases and changes how teams plan their work.
+    Automatic programming dramatically speeds up writing software in certain use
+    cases and changes how teams plan their work.
+  </p>
+</div>
+"
+`;

@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`returns the element that has article children within it regardless of nesting 1`] = `
+"<div class="layer-1">
+        <div class="layer-2">
+          <div class="layer-3">
+            <p class="text">some text</p>
+          </div>
+        </div>
+      <div>
+    </div></div>"
+`;

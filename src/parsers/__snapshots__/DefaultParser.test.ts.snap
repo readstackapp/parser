@@ -1,0 +1,294 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`article discovery and extraction > finds article with metadata before content 1`] = `
+"<div class="readstack-content">
+  <p>First paragraph of content.</p>
+  <p>Second paragraph.</p>
+  <h2>Section One</h2>
+  <div>
+    <div class="meta">
+      <div>
+        <p>this is nested</p>
+        <p></p>
+      </div>
+    </div>
+    <div class="meta"><p>this is also nested</p></div>
+  </div>
+  <p>Content for section one.</p>
+  <ul>
+    <li>Point one</li>
+    <li>Point two</li>
+  </ul>
+  <h2>Section Two</h2>
+  <p>More content here.</p>
+  <pre data-code-block="true"><code>const x = 1;</code></pre>
+  <p>Final thoughts.</p>
+</div>
+"
+`;
+
+exports[`article discovery and extraction > handles nested article container 1`] = `
+"<div class="readstack-content">
+  <p>Article starts here.</p>
+  <p>More content.</p>
+  <h2>Section</h2>
+  <p>Section content.</p>
+  <ul>
+    <li>Point</li>
+  </ul>
+  <pre data-code-block="true"><code>code</code></pre>
+  <p>More text.</p>
+  <h3>Subsection</h3>
+  <p>More text.</p>
+  <p>More text.</p>
+  <p>Conclusion.</p>
+</div>
+"
+`;
+
+exports[`article discovery and extraction > handles news style all paragraphs 1`] = `
+"<div class="readstack-content">
+  <p>First news paragraph with substantial content.</p>
+  <p>Second paragraph continuing the story.</p>
+  <p>Third paragraph with more details.</p>
+  <p>Fourth paragraph expanding on the topic.</p>
+  <p>Fifth paragraph with quotes.</p>
+  <p>Sixth paragraph with analysis.</p>
+  <p>Seventh paragraph with background.</p>
+  <p>Eighth paragraph with context.</p>
+  <p>Ninth paragraph with implications.</p>
+  <p>Tenth paragraph with conclusion.</p>
+  <p>Eleventh paragraph wrapping up.</p>
+</div>
+"
+`;
+
+exports[`article discovery and extraction > parses table elements 1`] = `
+"<div class="readstack-content">
+  <p>First news paragraph with substantial content.</p>
+  <p>Second paragraph continuing the story.</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Person</th>
+        <th scope="col">Most interest in</th>
+        <th scope="col">Age</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Chris</th>
+        <td>HTML tables</td>
+        <td>22</td>
+      </tr>
+      <tr>
+        <th scope="row">Dennis</th>
+        <td>Web accessibility</td>
+        <td>45</td>
+      </tr>
+      <tr>
+        <th scope="row">Sarah</th>
+        <td>JavaScript frameworks</td>
+        <td>29</td>
+      </tr>
+      <tr>
+        <th scope="row">Karen</th>
+        <td>Web performance</td>
+        <td>36</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Third paragraph with more details.</p>
+  <p>Fourth paragraph expanding on the topic.</p>
+</div>
+"
+`;
+
+exports[`article discovery and extraction > parses table elements 2`] = `
+"First news paragraph with substantial content.
+
+Second paragraph continuing the story.
+
+| Person | Most interest in | Age |
+| --- | --- | --- |
+| Chris | HTML tables | 22  |
+| Dennis | Web accessibility | 45  |
+| Sarah | JavaScript frameworks | 29  |
+| Karen | Web performance | 36  |
+
+Third paragraph with more details.
+
+Fourth paragraph expanding on the topic."
+`;
+
+exports[`basic article extraction > html 1`] = `
+"<div class="readstack-content">
+  <p>
+    JavaScript arrays come with powerful built-in methods that make data
+    transformation straightforward. Understanding these methods is crucial for
+    writing clean, functional code.
+  </p>
+  <h2>The Map Method</h2>
+  <p>
+    The map function is one of the most commonly used array methods. It
+    transforms arrays by applying a function to each element, returning a new
+    array without modifying the original. This immutability is a key principle
+    in functional programming.
+  </p>
+  <div>
+    <h2>Amet itaque suscipit a deleniti</h2>
+    <p>Ipsum quas vel ipsum cumque illo delectus Accusamus</p>
+  </div>
+  <p>Here's a practical example showing how map works with numbers:</p>
+  <pre
+    data-code-block="true"
+    data-language="js"
+  ><code>const numbers = [1, 2, 3, 4, 5];
+  const doubled = numbers.map(n =&gt; n * 2);
+  console.log(doubled); // [2, 4, 6, 8, 10]</code></pre>
+  <p>
+    The map method takes a callback function that receives three arguments: the
+    current element, the index, and the entire array. Most of the time you'll
+    only need the first argument.
+  </p>
+  <p>
+    Ipsum corrupti sint quos voluptatibus consequuntur Adipisicing omnis sed
+    molestias veritatis fuga et sint iste laborum Vero facere facilis fugit eum
+    quasi optio? Fugit facilis ullam quas maiores minima Eos
+  </p>
+  <p>
+    Dolor explicabo aspernatur obcaecati amet quod Cupiditate minus expedita ea
+    error doloribus Cupiditate esse quae in quaerat similique molestias Earum?
+  </p>
+  <h2>Practical Applications</h2>
+  <p>
+    Map shines when you need to transform data structures. For instance,
+    extracting specific properties from objects, formatting strings, or
+    performing calculations across datasets.
+  </p>
+</div>
+"
+`;
+
+exports[`basic article extraction > markdown 1`] = `
+"JavaScript arrays come with powerful built-in methods that make data transformation straightforward. Understanding these methods is crucial for writing clean, functional code.
+
+The Map Method
+--------------
+
+The map function is one of the most commonly used array methods. It transforms arrays by applying a function to each element, returning a new array without modifying the original. This immutability is a key principle in functional programming.
+
+Amet itaque suscipit a deleniti
+-------------------------------
+
+Ipsum quas vel ipsum cumque illo delectus Accusamus
+
+Here's a practical example showing how map works with numbers:
+
+\`\`\`js
+const numbers = [1, 2, 3, 4, 5];
+  const doubled = numbers.map(n => n * 2);
+  console.log(doubled); // [2, 4, 6, 8, 10]
+\`\`\`
+
+The map method takes a callback function that receives three arguments: the current element, the index, and the entire array. Most of the time you'll only need the first argument.
+
+Ipsum corrupti sint quos voluptatibus consequuntur Adipisicing omnis sed molestias veritatis fuga et sint iste laborum Vero facere facilis fugit eum quasi optio? Fugit facilis ullam quas maiores minima Eos
+
+Dolor explicabo aspernatur obcaecati amet quod Cupiditate minus expedita ea error doloribus Cupiditate esse quae in quaerat similique molestias Earum?
+
+Practical Applications
+----------------------
+
+Map shines when you need to transform data structures. For instance, extracting specific properties from objects, formatting strings, or performing calculations across datasets."
+`;
+
+exports[`code block handling > handles wrapper divs around code blocks 1`] = `
+"<div class="readstack-content">
+  <p>Introduction paragraph.</p>
+  <h2>Code Example</h2>
+  <p>Here's how it works:</p>
+  <div class="code-wrapper">
+    <pre
+      data-code-block="true"
+    ><code>function test() { return true; }</code></pre>
+  </div>
+  <p>Explanation of code.</p>
+  <div class="code-wrapper">
+    <pre data-code-block="true"><code>const x = 10;</code></pre>
+  </div>
+  <h2>More Content</h2>
+  <p>Additional paragraph.</p>
+  <ul>
+    <li>Item one</li>
+    <li>Item two</li>
+  </ul>
+  <p>Conclusion.</p>
+</div>
+"
+`;
+
+exports[`content filtering > rejects sidebar with paragraphs but mostly links 1`] = `
+"<div class="readstack-content">
+  <p>Real content.</p>
+  <p>More content.</p>
+  <h2>Heading</h2>
+  <p>Content.</p>
+  <ul>
+    <li>Item</li>
+  </ul>
+  <p>More.</p>
+  <pre data-code-block="true"><code>code</code></pre>
+  <p>More.</p>
+  <p>More.</p>
+  <p>Final.</p>
+</div>
+"
+`;
+
+exports[`element density handling > handles other dense element types 1`] = `
+"<div class="readstack-content">
+  <h2>Real content.</h2>
+  <h2>Real content.</h2>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+  <h3>Real content.</h3>
+</div>
+"
+`;
+
+exports[`sibling container detection > extracts article content split across sibling containers 1`] = `
+"<div class="readstack-content">
+  <div class="one">
+    <p>first section content</p>
+    <p>first section content</p>
+    <p>first section content</p>
+    <p>first section content</p>
+    <p>first section content</p>
+    <p>first section content</p>
+  </div>
+  <section class="two">
+    <p>second section content</p>
+    <p>second section content</p>
+    <p>second section content</p>
+    <p>second section content</p>
+    <p>second section content</p>
+    <p>second section content</p>
+  </section>
+  <div class="three">
+    <div class="three-inner">
+      <p>third section content</p>
+      <p>third section content</p>
+      <p>third section content</p>
+      <p>third section content</p>
+      <p>third section content</p>
+      <p>third section content</p>
+    </div>
+  </div>
+</div>
+"
+`;

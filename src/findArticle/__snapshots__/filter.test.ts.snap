@@ -1,0 +1,18 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`figcaption normalisation > handles multiple figures in same document 1`] = `
+"<figure>
+        <img src="first.jpg" alt="First caption">
+        
+      </figure><p>Some text between figures</p><figure>
+        <img src="second.jpg" alt="Second caption">
+        
+      </figure>"
+`;
+
+exports[`figcaption normalisation > moves figcaption text to img alt and removes figcaption 1`] = `
+"<p>Some text</p><figure>
+        <img src="mcvoy.jpg" alt="Larry McVoy, Linux Expo, 1999">
+        
+      </figure><p>More text</p>"
+`;

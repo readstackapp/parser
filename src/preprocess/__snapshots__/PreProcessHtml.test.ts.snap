@@ -1,0 +1,269 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`code blocks without language > marks plain pre tags as code blocks 1`] = `
+"<html><body><main>
+      <pre data-code-block="true">        some code without language
+      </pre>
+    </main>
+  </body></html>"
+`;
+
+exports[`code blocks without language > preserves inline code tags 1`] = `
+"<html><body><main>
+      <p>Use the <code>forEach</code> method here.</p>
+    </main>
+  </body></html>"
+`;
+
+exports[`header cleanup > removes anchor links from headers 1`] = `
+"<html><body><p>article text</p>
+    <h2>Introducing this to TypeScript</h2>
+    <p>article text</p>
+    <h3>The first guideline</h3>
+    <p>article text</p>
+    
+      <h2 class=" block">Handling and Throwing Errors</h2>
+    
+    <p>more text</p>
+    <h2>The Goal
+      
+    </h2>
+    <h2>
+      
+      Browser support
+    </h2>
+    <h2 class="group relative text-3xl font-bold mt-2">
+        
+        Swimming Against the Tide
+      </h2>
+  </body></html>"
+`;
+
+exports[`language detection > hljs- prefixed language classes 1`] = `
+"<html><body><main>
+      <pre data-code-block="true" data-language="javascript"><code>        
+          console.log('test')
+        
+      </code></pre>
+    </main>
+  </body></html>"
+`;
+
+exports[`language detection > multiple code blocks in same document 1`] = `
+"<html><body><main>
+      <pre data-code-block="true" data-language="js"><code>        const a = 1
+      </code></pre>
+      <p>Some text</p>
+      <div class="highlight-source-python">
+        <pre data-code-block="true" data-language="python">print("hello")</pre>
+      </div>
+    </main>
+  </body></html>"
+`;
+
+exports[`language detection > nested wrapper divs 1`] = `
+"<html><body><main>
+      <div class="code-block">
+        <div class="highlight-source-typescript">
+          <pre data-code-block="true" data-language="typescript"><code>            const x: string = "test"
+          </code></pre>
+        </div>
+      </div>
+    </main>
+  </body></html>"
+`;
+
+exports[`language detection > parent divs with language hints (like GitHub) 1`] = `
+"<html><body><main>
+      <div class="highlight highlight-source-js notranslate position-relative overflow-auto" dir="auto">
+        <pre data-code-block="true" data-language="js">          $
+          //=&gt; &lt;li class="pear"&gt;Pear&lt;/li&gt;
+        </pre>
+      </div>
+    </main>
+  </body></html>"
+`;
+
+exports[`language detection > pre > code with language on code tag 1`] = `
+"<html><body><main>
+      <pre data-code-block="true" data-language="python"><code>        
+          def hello():
+              print("world")
+        
+      </code></pre>
+    </main>
+  </body></html>"
+`;
+
+exports[`language detection > pre with language directly on pre tag 1`] = `
+"<html><body><main>
+      <pre data-code-block="true" data-language="ruby">        puts "Hello World"
+      </pre>
+    </main>
+  </body></html>"
+`;
+
+exports[`resolve relative URLs in markdown content 1`] = `
+"<html><body><main>
+      <img src="http://www.example.com/hello.png">
+      <a href="http://www.example.com/relative">link</a>
+      <img src="http://www.example.com/hello.png">
+      <img src="data:123456">
+      <a href="http://www.example.com/dir">link</a>
+      <img src="http://www.example.com/hello.png">
+      <a href="#testing">link</a>
+      <a href="mailto:testing">email</a>
+    </main>
+  </body></html>"
+`;
+
+exports[`syntax highlighters > prism > uses <br> elements for line break 1`] = `
+"<html><body><pre data-code-block="true" data-language="jsx"><code>// Original
+import * as React from 'react';
+const styles = createStyles({/*...*/});
+export function Component() {
+  return (
+    &lt;&gt;
+      &lt;div className={styles.root} role="presentation" /&gt;
+      &lt;label htmlFor="id" /&gt;
+    &lt;/&gt;
+  );
+}
+
+// Transformed
+import * as React from 'react';
+import {css, html} from 'react-strict-dom';
+const styles = css.create({/*...*/});
+export function Component() {
+  return (
+    &lt;&gt;
+      &lt;html.div role="none" style={styles.root} /&gt;
+      &lt;html.label for="id" /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > prism > with line numbers 1`] = `
+"<html><body><pre data-code-block="true" data-language="js"><code>(async () =&gt; {
+          const controller = new AbortController();
+        
+          const done = task(controller.signal).catch((e) =&gt; {
+            console.log("task ended with:", e.message);
+          });
+        </code></pre>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > sandpack > basic example 1`] = `
+"<html><body><div class="sp-wrapper"><div class="sp-stack"><div class="sp-code-editor"><pre data-code-block="true" data-language="javascript"><code>function TodoList({ todos, filter }) {
+  const [newTodo, setNewTodo] = useState('');
+
+  // 🔴 Avoid: redundant state and unnecessary Effect
+  const [visibleTodos, setVisibleTodos] = useState([]);
+  useEffect(() =&gt; {
+    setVisibleTodos(getFilteredTodos(todos, filter));
+  }, [todos, filter]);
+
+  // ...
+}</code></pre></div></div></div>
+    </body></html>"
+`;
+
+exports[`syntax highlighters > sandpack > more advanced example 1`] = `
+"<html><body><pre data-code-block="true" data-language="c">import { useState, useRef } from 'react';
+        import { toggleLike } from './api';
+        import { Heart } from 'lucide-react';
+        import { NetworkPanel } from './NetworkPanel';
+        import './styles.css';
+
+        export default function App() {
+        const [serverLiked, setServerLiked] = useState(false);
+        const [optimisticLiked, setOptimisticLiked] = useState(false);
+        const callIdRef = useRef(null);
+        </pre>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > shiki > escaped markup in code examples 1`] = `
+"<html><body><pre data-code-block="true"><code>
+              &lt;div&gt;
+            params: Promise&lt;{ id: string }&gt;
+            const { id } = await params
+        </code></pre>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > shiki > other line style variants 1`] = `
+"<html><body><main>
+        <pre data-code-block="true"><code>import 'server-only'
+        export async function getData() {
+          const res = await fetch('https://external-service.com/data', {
+            headers: {
+              authorization: process.env.API_KEY,
+            },
+          })
+          return res.json()
+        }</code></pre>
+      </main>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > shiki > with line elements 1`] = `
+"<html><body><pre data-code-block="true" data-language="ts"><code>const job = {
+  title: 'Frontend Developer',
+  display() {
+    console.log(this.title)
+  },
+}
+job.display() // Frontend Developer</code></pre>
+    </body></html>"
+`;
+
+exports[`syntax highlighters > torchlight > with html code 1`] = `
+"<html><body><pre data-code-block="true" data-language="blade"><code>&lt;h1&gt;Laravel&lt;/h1&gt;
+&nbsp;
+Hello, @{{ name }}.</code></pre>
+      </body></html>"
+`;
+
+exports[`syntax highlighters > torchlight > with line elements 1`] = `
+"<html><body><pre data-code-block="true" data-language="php"><code>use AppModelsOrder;
+use AppModelsUser;
+&nbsp;
+Broadcast::channel('orders.{orderId}', function (User $user, int $orderId) {
+    return $user-&gt;id === Order::findOrNew($orderId)-&gt;user_id;
+});</code></pre>
+    </body></html>"
+`;
+
+exports[`unwraping elements > unwrap nested blockquote into a single 1`] = `
+"<html><body><main>
+      <p>testing</p>
+      
+        <blockquote>this is some quoted text</blockquote>
+      
+      
+        
+          
+            <blockquote>this one is super nested</blockquote>
+          
+        
+      
+    </main>
+  </body></html>"
+`;
+
+exports[`unwraping elements > unwrap nested pre into a single 1`] = `
+"<html><body><main>
+      <p>testing</p>
+              <pre data-code-block="true"><code>this is some code text</code></pre>
+      
+                                    <pre data-code-block="true"><code>this one is super nested</code></pre>
+          
+        
+      
+    </main>
+  </body></html>"
+`;

@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`handles table elements 1`] = `
+"| Person | Most interest in | Age |
+| --- | --- | --- |
+| Chris | HTML tables | 22  |
+| Dennis | Web accessibility | 45  |
+| Sarah | JavaScript frameworks | 29  |
+| Karen | Web performance | 36  |"
+`;
