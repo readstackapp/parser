@@ -27,10 +27,29 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint . && eslint ."
   },
+  "dependencies": {
+    "@joplin/turndown-plugin-gfm": "^1.0.71",
+    "@mozilla/readability": "^0.6.0",
+    "cheerio": "^1.1.2",
+    "domhandler": "^6.0.1",
+    "es-toolkit": "^1.53.2",
+    "isomorphic-dompurify": "^4.7.0",
+    "jsdom": "^31.0.1",
+    "metascraper": "^5.58.7",
+    "metascraper-description": "^5.58.7",
+    "metascraper-image": "^5.58.7",
+    "metascraper-title": "^5.58.7",
+    "turndown": "^7.2.5"
+  },
+  "peerDependencies": {
+    "zod": "^4.6.7"
+  },
   "devDependencies": {
     "@trivago/prettier-plugin-sort-imports": "^6.0.2",
     "@tsconfig/node24": "^24.0.6",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.0",
+    "@types/turndown": "^5.0.5",
     "@typescript-eslint/parser": "^8.73.0",
     "eslint": "^10.15.0",
     "eslint-plugin-oxlint": "^1.94.0",
@@ -38,6 +57,7 @@
     "prettier": "^3.10.1",
     "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "zod": "^4.6.7"
   }
 }
