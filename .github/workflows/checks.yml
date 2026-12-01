@@ -1,0 +1,30 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [master]
+  # the release workflow runs these checks before publishing
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run lint
+      - run: pnpm run chk
+      - run: pnpm run test
+      - run: pnpm run build
