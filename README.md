@@ -276,4 +276,4 @@ Test fixture pages contain third-party content. See [the fixtures notice](src/pa
 
 ## License
 
-MIT
+[MIT](LICENSE)
