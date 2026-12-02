@@ -47,7 +47,8 @@ pnpm add @readstack/parser zod
 ```
 
 - **Zod 4 is a peer dependency.** Install it alongside this package. See [`parserSchema`](#parserschema) for why.
-- **Node.js 24 and ESM.** This package targets Node.js 24 and ships as an ES module. Load it with `import`, not `require`.
+- **Node.js 24 and ESM.** This package targets Node.js 24 and ships as an ES module. Load it with `import`, or with `require` on Node.js 24.
+- **pnpm: allow the `re2` build.** One of the parser's dependencies uses [re2](https://github.com/uhop/node-re2) to match URLs safely on untrusted pages. re2 needs to build itself when it is installed. pnpm blocks this by default, so the install ends with an error. To fix it, run `pnpm approve-builds` and pick `re2`. The parser still works if you skip this, but it is less protected against harmful pages.
 
 ## Usage
 
