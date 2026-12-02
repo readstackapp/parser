@@ -12,10 +12,11 @@ class BbcUkParser extends DefaultParser {
   }
 
   protected async extract(params: ExtractParams) {
+    const {$} = params
     const selector = removedBlocks
       .map((block) => `[data-block="${block}"]`)
       .join(', ')
-    params.$(selector).remove()
+    $(selector).remove()
     return super.extract(params)
   }
 }
