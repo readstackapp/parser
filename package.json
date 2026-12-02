@@ -9,13 +9,17 @@
     "url": "git+https://github.com/readstackapp/parser.git"
   },
   "packageManager": "pnpm@11.28.2",
+  "engines": {
+    "node": ">=24"
+  },
   "files": [
     "dist"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs"
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
     },
     "./package.json": "./package.json"
   },
