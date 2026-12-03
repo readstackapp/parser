@@ -2,6 +2,18 @@
   "name": "@readstack/parser",
   "version": "0.0.0",
   "description": "Finds the article in a web page and converts it to Markdown",
+  "keywords": [
+    "article",
+    "extraction",
+    "parser",
+    "readability",
+    "markdown",
+    "html"
+  ],
+  "homepage": "https://github.com/readstackapp/parser#readme",
+  "bugs": {
+    "url": "https://github.com/readstackapp/parser/issues"
+  },
   "license": "MIT",
   "type": "module",
   "repository": {
