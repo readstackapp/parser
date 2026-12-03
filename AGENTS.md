@@ -1,8 +1,7 @@
 # @readstack/parser agent guide
 
 This package finds the article in a web page and converts it to Markdown. It
-is used by the Readstack parser service, which does the fetching, the HTTP
-app and the worker pool. This file is for coding agents. `CLAUDE.md` is a
+is used by the Readstack parser service. This file is for coding agents. `CLAUDE.md` is a
 symlink to it. For the public API, see `README.md`.
 
 ## Rules
