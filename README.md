@@ -160,7 +160,7 @@ try {
 
 ## How article detection works
 
-Many websites do not use semantic HTML reliably, so the parser does not automatically trust tags like `<article>` or `<main>`. Instead, it looks for the section of the page with the highest concentration of article content: paragraphs, headings, lists, images, tables, and code blocks. It then cleans up leftovers like duplicate titles or link-heavy lists.
+Many websites do not use semantic HTML reliably, so the parser does not automatically trust tags like `<article>` or `<main>`. Instead, it looks for the section of the page with the highest concentration of article content with elements like paragraphs, headings, lists, images, tables, and code blocks. It then cleans up leftovers like duplicate titles or link-heavy lists.
 
 For the full algorithm, see [AGENTS.md](AGENTS.md#default-article-detection).
 
@@ -203,7 +203,7 @@ export {ExampleParser}
 
 If a site has an unusual layout, extend `BaseParser` and select the article element manually. If no article is found, throw a `ParseError` so the next parser in line can try.
 
-For example, some sites mark up paragraphs as `<div class="para">` instead of `<p>`. Default detection looks for paragraphs, headings and other article elements, so it finds no article on these pages. Removing elements cannot fix that.
+For example, imagine a site that used paragraphs like `<div class="para">` instead of `<p>`. By default detection looks for paragraphs, headings and other article elements, so it finds no article on these pages. Removing elements cannot fix that.
 
 This parser selects the story and turns those divs into paragraphs:
 
