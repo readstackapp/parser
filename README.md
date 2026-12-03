@@ -14,7 +14,6 @@ Extracts the main article from a web page and converts it to Markdown. Used by
 - [API](#api)
   - [`parseArticle({url, html, onDebug?})`](#parsearticleurl-html-ondebug)
   - [`ParserOutput`](#parseroutput)
-  - [`parserSchema`](#parserschema)
   - [`ParseError`](#parseerror)
   - [Exported Types](#exported-types)
 - [How article detection works](#how-article-detection-works)
@@ -43,26 +42,25 @@ To find the article, it tries three strategies in order and uses the first one t
 ## Install
 
 ```sh
-pnpm add @readstack/parser zod
+pnpm add @readstack/parser
 ```
 
-- **Zod 4 is a peer dependency** Install it alongside this package.
 - **Node.js 24 and ESM** This package targets Node.js 24 and ships as an ES module. Load it with `import`, or with `require` on Node.js 24.
 - **pnpm and `re2`** One of the parser's dependencies uses [re2](https://github.com/uhop/node-re2) to match URLs safely on untrusted pages. re2 needs to build itself when it is installed. pnpm blocks this by default, so the install ends with an error. To fix it, run `pnpm approve-builds` and pick `re2`. The parser still works if you skip this, but it is less protected against harmful pages.
 
 ## Usage
 
 ```ts
-import { parseArticle } from "@readstack/parser";
+import {parseArticle} from '@readstack/parser'
 
-const url = "https://example.com/blog/my-post";
-const html = await (await fetch(url)).text();
+const url = 'https://example.com/blog/my-post'
+const html = await (await fetch(url)).text()
 
-const article = await parseArticle({ url, html });
+const article = await parseArticle({url, html})
 
-console.log(article.title);
-console.log(article.markdown);
-console.log(article.meta.readingTimeInSeconds);
+console.log(article.title)
+console.log(article.markdown)
+console.log(article.meta.readingTimeInSeconds)
 ```
 
 ## API
@@ -80,7 +78,7 @@ Finds the article in `html` and resolves to a `ParserOutput` object.
 The parser never logs to the console on its own. To inspect what it is doing, pass an `onDebug` callback:
 
 ```ts
-await parseArticle({ url, html, onDebug: (message) => console.log(message) });
+await parseArticle({url, html, onDebug: (message) => console.log(message)})
 ```
 
 ### `ParserOutput`
@@ -89,46 +87,25 @@ Returned by `parseArticle`:
 
 ```json5
 {
-  title: "My post",
-  markdown: "Some article text...",
+  title: 'My post',
+  markdown: 'Some article text...',
   meta: {
-    url: "https://example.com/blog/my-post",
+    url: 'https://example.com/blog/my-post',
 
-    domain: "example.com",
+    domain: 'example.com',
 
     readingTimeInSeconds: 240,
-    processedAt: "2026-12-02T10:00:00.000Z",
+    processedAt: '2026-12-02T10:00:00.000Z',
 
     // languages detected from any code blocks
-    codeLanguages: ["javascript"],
+    codeLanguages: ['javascript'],
 
     // open graph
-    ogImage: "https://example.com/images/my-post.png",
-    ogDescription: "A short summary of the post.",
+    ogImage: 'https://example.com/images/my-post.png',
+    ogDescription: 'A short summary of the post.',
   },
 }
 ```
-
-### `parserSchema`
-
-A Zod schema that describes `ParserOutput`.
-
-The `ParserOutput` type only exists while TypeScript compiles your code. Once parser output is sent somewhere, such as in an HTTP response or through a queue, nothing checks its shape. Use `parserSchema` to check it at runtime at that point. The schema is strict, so any extra field fails the check.
-
-You can use it on its own, or place it inside your own schema. The [Readstack](https://readstack.io) parser service uses this to check each response before sending it:
-
-```ts
-import { parserSchema } from "@readstack/parser";
-import { z } from "zod";
-
-const responseSchema = z.strictObject({
-  data: parserSchema,
-});
-
-responseSchema.parse({ data: article });
-```
-
-To place it inside your own schema, your app and this package must use the same copy of Zod. This is why Zod is a peer dependency.
 
 ### `ParseError`
 
@@ -140,15 +117,15 @@ Thrown when no article can be found on the page. It usually includes a `details`
 Other errors (such as an invalid URL) are thrown as standard errors. Check the error type before reading `details`:
 
 ```ts
-import { ParseError, parseArticle } from "@readstack/parser";
+import {ParseError, parseArticle} from '@readstack/parser'
 
 try {
-  await parseArticle({ url, html });
+  await parseArticle({url, html})
 } catch (error) {
   if (error instanceof ParseError) {
-    console.log(error.details?.candidate);
+    console.log(error.details?.candidate)
   }
-  throw error;
+  throw error
 }
 ```
 
@@ -158,7 +135,7 @@ try {
 
 ## How article detection works
 
-Most websites do not use HTML in a reliable way, so the parser does not automatically trust tags like `<article>` or `<main>`. 
+Most websites do not use HTML in a reliable way, so the parser does not automatically trust tags like `<article>` or `<main>`.
 Instead, it looks for the section of the page with the highest concentration of article content with elements like paragraphs, headings, lists, images, tables, and code blocks. It then cleans up any leftovers like duplicate titles or link-heavy lists.
 
 ## Writing a custom parser
@@ -177,23 +154,23 @@ A parser is a class in `src/parsers/` with two methods:
 The simplest approach is to extend `DefaultParser`, remove the unwanted elements, and let default detection handle the rest. This example follows the same pattern as `BbcUkParser`:
 
 ```ts
-import type { ExtractParams } from "./BaseParser";
-import { DefaultParser } from "./DefaultParser";
+import type {ExtractParams} from './BaseParser'
+import {DefaultParser} from './DefaultParser'
 
 class ExampleParser extends DefaultParser {
   canParse(url: string) {
-    const { hostname } = new URL(url);
-    return hostname === "example.com" || hostname.endsWith(".example.com");
+    const {hostname} = new URL(url)
+    return hostname === 'example.com' || hostname.endsWith('.example.com')
   }
 
   protected async extract(params: ExtractParams) {
-    const { $ } = params;
-    $(".author-box, .newsletter-signup").remove();
-    return super.extract(params);
+    const {$} = params
+    $('.author-box, .newsletter-signup').remove()
+    return super.extract(params)
   }
 }
 
-export { ExampleParser };
+export {ExampleParser}
 ```
 
 ### Advanced
@@ -205,41 +182,41 @@ For example, imagine a site that used paragraphs like `<div class="para">` inste
 This parser selects the story and turns those divs into paragraphs:
 
 ```ts
-import { ParseError } from "../ParseError";
-import { BaseParser, type ExtractParams } from "./BaseParser";
+import {ParseError} from '../ParseError'
+import {BaseParser, type ExtractParams} from './BaseParser'
 
 class ExampleParser extends BaseParser {
   constructor() {
     // BaseParser takes default options, and this parser has none
-    super({});
+    super({})
   }
 
   canParse(url: string) {
-    const { hostname } = new URL(url);
-    return hostname === "example.com" || hostname.endsWith(".example.com");
+    const {hostname} = new URL(url)
+    return hostname === 'example.com' || hostname.endsWith('.example.com')
   }
 
-  protected async extract({ $, url, onDebug }: ExtractParams) {
-    const story = $(".story-body").first();
+  protected async extract({$, url, onDebug}: ExtractParams) {
+    const story = $('.story-body').first()
 
     if (story.length === 0) {
-      throw new ParseError("no story body found", {
+      throw new ParseError('no story body found', {
         parser: this.constructor.name,
-      });
+      })
     }
 
     // the site uses div.para for paragraphs, which detection does not see
-    const paragraphs = story.find("div.para");
+    const paragraphs = story.find('div.para')
     paragraphs.each((_, el) => {
-      el.tagName = "p";
-    });
+      el.tagName = 'p'
+    })
 
-    onDebug?.(`converted ${paragraphs.length} paragraphs: ${url}`);
-    return story;
+    onDebug?.(`converted ${paragraphs.length} paragraphs: ${url}`)
+    return story
   }
 }
 
-export { ExampleParser };
+export {ExampleParser}
 ```
 
 ### Steps to add your parser
