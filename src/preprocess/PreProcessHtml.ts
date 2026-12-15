@@ -44,6 +44,10 @@ export class PreProcessHtml {
 
     this.resolveRelativeUrls()
 
+    // runs before normaliseShiki(), whose broad pre .line selector would add
+    // a second newline to each line and collapse blank lines
+    this.unwrapLineNumberTables()
+
     // one step per syntax highlighter
     // each turns its line elements into
     // plain lines of text
@@ -327,6 +331,31 @@ export class PreProcessHtml {
       if ($header.parent('a').length) {
         $header.unwrap()
       }
+    })
+  }
+
+  // some highlighters (hexo, pygments, rouge) put line numbers and code in
+  // the two cells of a one row table. keep only the code pre
+  private unwrapLineNumberTables() {
+    this.$('table').each((_i, el) => {
+      const $cells = this.$(el).find('td')
+      const $numbers = $cells.first().find('pre')
+      const $code = $cells.last().find('pre')
+
+      if (
+        $cells.length !== 2 ||
+        $numbers.length !== 1 ||
+        $code.length !== 1 ||
+        !/^[\d\s]+$/.test($numbers.text())
+      ) {
+        return
+      }
+
+      // lines end in a br. flatten to text here, so the line steps below
+      // don't add a second newline per line
+      $code.find('br').replaceWith('\n')
+      $code.text($code.text())
+      this.$(el).replaceWith($code)
     })
   }
 

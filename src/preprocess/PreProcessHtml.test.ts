@@ -697,6 +697,41 @@ SendAbandonedCartReminder::dispatch($cart)->delay(now()->addDay());`
       )
     })
   })
+
+  describe('line number tables', () => {
+    test('keeps only the code of a table with a line number column', () => {
+      // markup via https://nee.lv/2021/02/28/How-I-cut-GTA-Online-loading-times-by-70/
+      const html = `<figure class="highlight plain"><span class="btn-copy tooltipped tooltipped-sw" aria-label="Copy to clipboard!"><i class="far fa-clone"></i></span><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Story mode load time:  ~1m 10s</span><br><span class="line">Online mode load time: ~6m flat</span><br><span class="line"></span><br><span class="line">Old but decent CPU:   AMD FX-8350</span><br></pre></td></tr></tbody></table></figure>`
+
+      const processed = new PreProcessHtml(
+        cheerio.load(purify(html)),
+        url,
+      ).process()
+
+      expect(convertHtmlToMarkdown(processed.getHtml())).toBe(
+        [
+          '```',
+          'Story mode load time:  ~1m 10s',
+          'Online mode load time: ~6m flat',
+          '',
+          'Old but decent CPU:   AMD FX-8350',
+          '```',
+        ].join('\n'),
+      )
+    })
+
+    test('keeps a data table whose cells hold code', () => {
+      const html = `<table><tbody><tr><td>install</td><td><pre><code>npm install</code></pre></td></tr><tr><td>build</td><td><pre><code>npm run build</code></pre></td></tr></tbody></table>`
+
+      const $ = new PreProcessHtml(cheerio.load(purify(html)), url)
+        .process()
+        .getCheerio()
+
+      expect($('table')).toHaveLength(1)
+      expect($('td')).toHaveLength(4)
+      expect($('pre')).toHaveLength(2)
+    })
+  })
 })
 
 describe('header cleanup', () => {
