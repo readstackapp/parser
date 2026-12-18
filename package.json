@@ -1,6 +1,6 @@
 {
   "name": "@readstack/parser",
-  "version": "0.0.0",
+  "version": "1.0.3",
   "description": "Finds the article in a web page and converts it to Markdown",
   "keywords": [
     "article",
