@@ -20,6 +20,7 @@ symlink to it. For the public API, see `README.md`.
   version, `feat` a minor, `fix` and `perf` a patch, and other types nothing.
 - Do not add trailers such as `Co-Authored-By` or session links to commit
   messages, and keep them short.
+- Keep pull request descriptions short: a few bullets on what changed and why.
 
 ## Validation
 
