@@ -756,6 +756,25 @@ describe('sibling container detection', () => {
     expect(markdown).toContain('animations with Suspense work best')
     expect(markdown).toContain('Other notable changes')
   })
+
+  test('keeps every sibling section when one section is mostly a long prompt block', async () => {
+    const fixture = readFileSync(
+      join(import.meta.dirname, 'fixtures/claude-blog-split-sections.html'),
+      'utf-8',
+    )
+    const parser = createTestParser(new DefaultParser())
+    const markdown = await parser.parse({
+      url: 'https://claude.dev/blog/rethinking-claude-code-best-practices/',
+      html: fixture,
+    })
+
+    expect(markdown).toContain(
+      'Our best practices for Claude Code have shifted a lot this year.',
+    )
+    expect(markdown).toContain('Part 1 of 4: Steering')
+    expect(markdown).toContain('Part 3 of 4: Checking')
+    expect(markdown).toContain('GIVE CLAUDE A BIGGER TASK')
+  })
 })
 
 describe('multi pass extraction', () => {
