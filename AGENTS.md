@@ -18,6 +18,8 @@ symlink to it. For the public API, see `README.md`.
   `perf`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` or
   `revert`. The type decides the release: a breaking change publishes a major
   version, `feat` a minor, `fix` and `perf` a patch, and other types nothing.
+- Do not add trailers such as `Co-Authored-By` or session links to commit
+  messages, and keep them short.
 
 ## Validation
 
