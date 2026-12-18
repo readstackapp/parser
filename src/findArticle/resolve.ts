@@ -188,6 +188,19 @@ export function removeOverlappingParentOrChildCandidates(
 
     const childCandidate = candidateDescendants.at(0)!
 
+    // a parent beside other candidates is one section of a split article.
+    // keep the section, not one long block inside it such as a prompt
+    const parentHasSiblingCandidate = candidates.some((c) => {
+      return (
+        c !== candidate &&
+        c.container.parentNode === candidate.container.parentNode
+      )
+    })
+    if (parentHasSiblingCandidate) {
+      candidatesToRemove.add(childCandidate)
+      continue
+    }
+
     if (
       hasEnoughTextAndArticleChildrenComparedWith(childCandidate, {
         textLength: candidate.textLength,
